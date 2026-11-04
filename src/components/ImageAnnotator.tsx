@@ -55,7 +55,7 @@ export default function ImageAnnotator() {
       // Create new session when image is uploaded
       try {
         await sessionService.createNewSession(uploadedImage, imageName, canvasDimensions);
-      } catch (error: any) {
+      } catch (error) {
         console.error('Failed to create new session:', error);
         toast.error('Failed to save session');
       }
@@ -104,7 +104,7 @@ export default function ImageAnnotator() {
           restoreMarkers(restored.markers);
           restoreCanvasDimensions(restored.canvasDimensions);
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error('Session initialization failed:', error);
       }
     };
@@ -122,7 +122,7 @@ export default function ImageAnnotator() {
   // Update canvas dimensions in session when they change
   useEffect(() => {
     if (image && canvasDimensions) {
-      saveCanvasDimensions(canvasDimensions).catch((error: any) => {
+      saveCanvasDimensions(canvasDimensions).catch((error) => {
         console.error('Failed to update canvas dimensions:', error);
       });
     }
@@ -146,7 +146,7 @@ export default function ImageAnnotator() {
     try {
       await downloadAnnotatedImage(image, markers, canvasDimensions);
       toast.success('High quality image downloaded successfully');
-    } catch (error) {
+    } catch {
       toast.error('Failed to download image');
     } finally {
       setIsDownloading(false);

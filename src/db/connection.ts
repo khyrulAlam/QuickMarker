@@ -194,18 +194,20 @@ export const isIndexedDBSupported = (): boolean => {
 interface BatchedOperation {
   storeName: string;
   operation: 'put' | 'get' | 'delete' | 'clear';
-  data?: any;
-  key?: any;
+  data?: unknown;
+  key?: IDBValidKey;
 }
 
 interface BatchResult {
   success: boolean;
-  result?: any;
+  result?: unknown;
   error?: Error;
 }
 
+type PendingOperation = BatchedOperation & { resolve: (result: BatchResult) => void };
+
 class TransactionBatcher {
-  private pendingOperations: BatchedOperation[] = [];
+  private pendingOperations: PendingOperation[] = [];
   private batchTimeout: number | null = null;
   private readonly batchDelay = 50; // 50ms delay to collect operations
   private readonly maxBatchSize = 20; // Maximum operations per batch
@@ -218,7 +220,7 @@ class TransactionBatcher {
       this.pendingOperations.push({
         ...operation,
         resolve,
-      } as any);
+      });
       
       // Process batch if we reach max size
       if (this.pendingOperations.length >= this.maxBatchSize) {
@@ -260,9 +262,9 @@ class TransactionBatcher {
     this.pendingOperations = [];
     
     // Group operations by store for optimization
-    const storeGroups = new Map<string, (BatchedOperation & { resolve: (result: BatchResult) => void })[]>();
-    
-    operations.forEach((op: any) => {
+    const storeGroups = new Map<string, PendingOperation[]>();
+
+    operations.forEach((op) => {
       if (!storeGroups.has(op.storeName)) {
         storeGroups.set(op.storeName, []);
       }
@@ -290,11 +292,11 @@ class TransactionBatcher {
    */
   private async processStoreOperations(
     storeName: string,
-    operations: (BatchedOperation & { resolve: (result: BatchResult) => void })[]
+    operations: PendingOperation[]
   ): Promise<void> {
     try {
       const store = await getObjectStore(storeName, 'readwrite');
-      const results = new Map<number, any>();
+      const results = new Map<number, unknown>();
       
       // Execute all operations within the same transaction
       const promises = operations.map(async (op, index) => {
@@ -306,10 +308,10 @@ class TransactionBatcher {
               request = op.key ? store.put(op.data, op.key) : store.put(op.data);
               break;
             case 'get':
-              request = store.get(op.key);
+              request = store.get(op.key!);
               break;
             case 'delete':
-              request = store.delete(op.key);
+              request = store.delete(op.key!);
               break;
             case 'clear':
               request = store.clear();
@@ -331,7 +333,7 @@ class TransactionBatcher {
       
       // Resolve all operations with their results
       operations.forEach((op, index) => {
-        const result = results.get(index);
+        const result = results.get(index) as { error?: Error } | undefined;
         if (result?.error) {
           op.resolve({
             success: false,
@@ -373,7 +375,7 @@ class TransactionBatcher {
     }
     
     // Reject all pending operations
-    this.pendingOperations.forEach((op: any) => {
+    this.pendingOperations.forEach((op) => {
       op.resolve({
         success: false,
         error: new Error('Batch operation cancelled'),
@@ -395,7 +397,7 @@ export const batchedOperations = {
   /**
    * Batched put operation
    */
-  put: async (storeName: string, data: any, key?: any): Promise<any> => {
+  put: async (storeName: string, data: unknown, key?: IDBValidKey): Promise<unknown> => {
     const result = await transactionBatcher.addOperation({
       storeName,
       operation: 'put',
@@ -413,7 +415,7 @@ export const batchedOperations = {
   /**
    * Batched get operation
    */
-  get: async (storeName: string, key: any): Promise<any> => {
+  get: async <T>(storeName: string, key: IDBValidKey): Promise<T | undefined> => {
     const result = await transactionBatcher.addOperation({
       storeName,
       operation: 'get',
@@ -423,14 +425,14 @@ export const batchedOperations = {
     if (!result.success) {
       throw result.error || new Error('Batched get operation failed');
     }
-    
-    return result.result;
+
+    return result.result as T | undefined;
   },
   
   /**
    * Batched delete operation
    */
-  delete: async (storeName: string, key: any): Promise<void> => {
+  delete: async (storeName: string, key: IDBValidKey): Promise<void> => {
     const result = await transactionBatcher.addOperation({
       storeName,
       operation: 'delete',
