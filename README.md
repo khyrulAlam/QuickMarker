@@ -86,7 +86,7 @@ A modern, feature-rich image annotation application built with React, TypeScript
 ## Getting Started
 
 ### Prerequisites
-- Node.js 16+ and npm
+- Node.js 26+ and npm
 
 ### Installation
 

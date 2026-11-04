@@ -102,7 +102,7 @@ export const useSessionPersistence = (): UseSessionPersistenceReturn => {
   } | null>(null);
 
   // Auto-save timer refs
-  const autoSaveRef = useRef<ReturnType<typeof createAutoSave> | null>(null);
+  const autoSaveRef = useRef<ReturnType<typeof createAutoSave<[Marker[]]>> | null>(null);
   const timeUpdateIntervalRef = useRef<number | null>(null);
 
   /**

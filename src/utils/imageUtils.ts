@@ -191,7 +191,7 @@ export const loadImageFromFile = (file: File): Promise<HTMLImageElement> => {
         
         img.onerror = () => reject(new Error('Failed to load image'));
         img.src = e.target?.result as string;
-      } catch (error) {
+      } catch {
         reject(new Error('Failed to process image'));
       }
     };
