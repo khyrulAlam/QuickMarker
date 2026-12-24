@@ -46,7 +46,7 @@ export const downloadAnnotatedImage = async (
         
         // Suggest garbage collection (only works in dev tools)
         if (typeof window !== 'undefined' && 'gc' in window) {
-          (window as any).gc();
+          (window as unknown as { gc: () => void }).gc();
         }
       } catch (error) {
         console.warn('Canvas cleanup warning:', error);

@@ -210,7 +210,7 @@ export const isValidBase64ImageString = (base64: string): boolean => {
     const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
     return base64Regex.test(base64Data);
     
-  } catch (error) {
+  } catch {
     return false;
   }
 };
@@ -225,7 +225,7 @@ export const getImageFormatFromBase64 = (base64: string): string | null => {
   try {
     const match = base64.match(/^data:(image\/[a-zA-Z]+);base64,/);
     return match ? match[1] : null;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -292,8 +292,8 @@ const calculateScaledDimensions = (
   maxWidth: number = MAX_IMAGE_WIDTH,
   maxHeight: number = MAX_IMAGE_HEIGHT
 ): { width: number; height: number } => {
-  let width = originalWidth;
-  let height = originalHeight;
+  const width = originalWidth;
+  const height = originalHeight;
   
   // Check if scaling is needed
   if (width <= maxWidth && height <= maxHeight) {

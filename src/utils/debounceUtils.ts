@@ -21,6 +21,7 @@
  * @param options - Configuration options
  * @returns Debounced function with cancel method
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic function constraint
 export const debounce = <T extends (...args: any[]) => any>(
   func: T,
   delay: number,
@@ -37,17 +38,14 @@ export const debounce = <T extends (...args: any[]) => any>(
   let lastCallTime: number | undefined;
   let lastInvokeTime = 0;
   let lastArgs: Parameters<T> | undefined;
-  let lastThis: any;
   let result: ReturnType<T>;
   
   const invokeFunc = (time: number): ReturnType<T> => {
     const args = lastArgs!;
-    const thisArg = lastThis;
     
     lastArgs = undefined;
-    lastThis = undefined;
     lastInvokeTime = time;
-    result = func.apply(thisArg, args);
+    result = func(...args);
     return result;
   };
   
@@ -95,7 +93,6 @@ export const debounce = <T extends (...args: any[]) => any>(
       return invokeFunc(time);
     }
     lastArgs = undefined;
-    lastThis = undefined;
     return result;
   };
   
@@ -111,7 +108,6 @@ export const debounce = <T extends (...args: any[]) => any>(
     lastInvokeTime = 0;
     lastArgs = undefined;
     lastCallTime = undefined;
-    lastThis = undefined;
   };
   
   const flush = (): ReturnType<T> => {
@@ -126,7 +122,6 @@ export const debounce = <T extends (...args: any[]) => any>(
     const isInvoking = shouldInvoke(time);
     
     lastArgs = args;
-    lastThis = this;
     lastCallTime = time;
     
     if (isInvoking) {
@@ -160,6 +155,7 @@ export const debounce = <T extends (...args: any[]) => any>(
  * @param delay - Delay in milliseconds
  * @returns Debounced function
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic function constraint
 export const simpleDebounce = <T extends (...args: any[]) => any>(
   func: T,
   delay: number
@@ -196,6 +192,7 @@ export const simpleDebounce = <T extends (...args: any[]) => any>(
  * @param options - Configuration options
  * @returns Throttled function
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic function constraint
 export const throttle = <T extends (...args: any[]) => any>(
   func: T,
   delay: number,
@@ -220,7 +217,7 @@ export const throttle = <T extends (...args: any[]) => any>(
  * @param delay - Auto-save delay in milliseconds (default 2000ms)
  * @returns Debounced auto-save function with status methods
  */
-export const createAutoSave = <T extends any[]>(
+export const createAutoSave = <T extends unknown[]>(
   saveFunction: (...args: T) => Promise<void> | void,
   delay: number = 2000
 ): {

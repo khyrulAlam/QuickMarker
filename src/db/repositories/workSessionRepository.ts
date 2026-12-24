@@ -40,7 +40,7 @@ export const saveWorkSession = async (
     // Check if a session already exists to preserve creation time (using batched operation)
     let createdAt = now;
     try {
-      const existingSession = await batchedOperations.get(STORES.WORK_SESSION, 'current');
+      const existingSession = await batchedOperations.get<WorkSessionRecord>(STORES.WORK_SESSION, 'current');
       if (existingSession) {
         createdAt = existingSession.createdAt;
       }
@@ -79,7 +79,7 @@ export const saveWorkSession = async (
 export const loadWorkSession = async (): Promise<WorkSessionRecord | null> => {
   try {
     // Use batched operation for improved performance
-    const result = await batchedOperations.get(STORES.WORK_SESSION, 'current');
+    const result = await batchedOperations.get<WorkSessionRecord>(STORES.WORK_SESSION, 'current');
     return result || null;
     
   } catch (error) {
@@ -100,7 +100,7 @@ export const loadWorkSession = async (): Promise<WorkSessionRecord | null> => {
 export const updateSessionMarkers = async (markers: Marker[]): Promise<void> => {
   try {
     // Load existing session using batched operation
-    const existingSession = await batchedOperations.get(STORES.WORK_SESSION, 'current');
+    const existingSession = await batchedOperations.get<WorkSessionRecord>(STORES.WORK_SESSION, 'current');
     if (!existingSession) {
       throw new Error('No existing work session to update');
     }
@@ -183,7 +183,7 @@ export const deleteWorkSession = async (): Promise<void> => {
 export const workSessionExists = async (): Promise<boolean> => {
   try {
     // Use batched operation for improved performance
-    const result = await batchedOperations.get(STORES.WORK_SESSION, 'current');
+    const result = await batchedOperations.get<WorkSessionRecord>(STORES.WORK_SESSION, 'current');
     return result !== undefined;
     
   } catch (error) {
@@ -208,7 +208,7 @@ export const getWorkSessionMetadata = async (): Promise<{
 } | null> => {
   try {
     // Use batched operation for improved performance
-    const result = await batchedOperations.get(STORES.WORK_SESSION, 'current');
+    const result = await batchedOperations.get<WorkSessionRecord>(STORES.WORK_SESSION, 'current');
     
     if (result) {
       return {
